@@ -52,7 +52,7 @@ class EpCaseRunner;
 class Case {
  public:
   // Creates a case from its parts, or returns an error if they don't form a valid case.
-  //   id: the case's stable identifier.
+  //   id: the case's stable identifier, a case ID as defined in docs/TEST_CONTRACTS.md.
   //   model: a serialized ONNX ModelProto.
   //   required_nodes: the names of the model's nodes that must be assigned to the EP under test.
   //   datasets: the inputs to run the model with, and the outputs expected for them.
@@ -83,9 +83,9 @@ class Case {
 // Loads the case in a case directory.
 Result<Case> LoadCase(const std::filesystem::path& directory);
 
-// Loads the cases in root: root itself if it's a case directory, or otherwise each case directory directly inside it,
-// in path order. Fails if no case is found, a case is invalid, or two cases share an ID. Errors name the case
-// directory.
+// Loads the cases in root: root itself if it's a case directory, containing case.json, or each case directory directly
+// inside it, in path order, if it's a cases directory, containing cases.json. Fails if root is neither or both, a case
+// is invalid, two cases share an ID, or the cases of a cases directory don't match the IDs its cases.json lists.
 Result<std::vector<Case>> LoadCases(const std::filesystem::path& root);
 
 }  // namespace ort_ep_op_conformance

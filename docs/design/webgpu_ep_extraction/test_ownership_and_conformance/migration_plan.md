@@ -67,7 +67,7 @@ Host column, `onnxruntime_provider_test` means the `onnxruntime_provider_test` c
 | EP | Lanes executing tests today | Host | Remaining lane work |
 | --- | --- | --- | --- |
 | CPU | Windows, Linux, macOS, Android emulator, iOS simulator, Wasm | `onnxruntime_provider_test` | No-exception lanes (R4) |
-| CUDA | Windows; Linux (build/test split); no-cuDNN variants; Windows and Linux CUDA plugin lanes | `onnxruntime_provider_test` for built-in lanes; runner for plugin lanes. The CUDA plugin shares the built-in CUDA EP's kernels, which the built-in lanes test | A runner step with a CUDA plugin EP profile in the plugin lanes |
+| CUDA | Windows; Linux (build/test split); no-cuDNN variants; Windows and Linux CUDA plugin lanes | `onnxruntime_provider_test`, which creates the CUDA plugin EP in the plugin lanes | A runner step with a CUDA plugin EP profile in the plugin lanes, so that they don't depend on the unit tests creating plugin EPs |
 | TensorRT | Windows; Linux (build/test split) | `onnxruntime_provider_test` | None |
 | OpenVINO | Windows and Linux, CPU device | `onnxruntime_provider_test` | None |
 | DirectML | Windows GPU | `onnxruntime_provider_test` | None |
@@ -142,9 +142,9 @@ Done:
 
 ### R3: Lane enablement
 
-**Status:** in progress. Every lane that runs `onnxruntime_provider_test` runs the cases, and the Windows WebGPU
-plugin lane runs them through the runner. The CUDA plugin lanes' runner step, the Azure packaging builds listed
-below, and the Linux WebGPU decision remain.
+**Status:** in progress. Every lane that runs `onnxruntime_provider_test` runs the cases, including the CUDA plugin
+lanes, where it creates the CUDA plugin EP. The Windows WebGPU plugin lane also runs them through the runner. A runner
+step in the CUDA plugin lanes, the Azure packaging builds listed below, and the Linux WebGPU decision remain.
 
 Built-in lanes need only the generated cases and built-in EP profiles, since they already run
 `onnxruntime_provider_test`.
@@ -162,8 +162,9 @@ Builds that don't run the unit tests have two options:
 
 - Packaging builds don't need the unit tests, and set `onnxruntime_BUILD_UNIT_TESTS=OFF`.
 - Builds that compile the unit tests without running them can set
-  `onnxruntime_GENERATE_EP_OP_CONFORMANCE_TEST_CASES=OFF`. The full and training Android AAR builds do this, because
-  they publish test executables.
+  `onnxruntime_GENERATE_EP_OP_CONFORMANCE_TEST_CASES=OFF`. The full and training Android AAR builds do this. They keep
+  the unit tests on so that they can publish `onnxruntime_perf_test` and `onnx_test_runner`, but they don't publish or
+  run `onnxruntime_provider_test`.
 
 Some Azure packaging builds still build the unit tests without onnx installed, and need one of these changes (or the
 packages) once they run with this default: the Linux C API packaging (including `c-api-linux-cpu.yml`), Node.js

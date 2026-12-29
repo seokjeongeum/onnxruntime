@@ -154,9 +154,11 @@ whenever a definition or the generator changes, so the existing test-data delive
 
 There is one test per [supported built-in EP](../providers/ep_op_conformance_test.cc) in the build and case, named
 `<EP label>_<case ID>` with non-alphanumeric characters replaced by `_`. The EP label is the EP name, or
-`CUDANHWCExecutionProvider` and `CoreMLExecutionProvider_MLProgram` for those `OpTester` variants. A build without
-generated cases reports a single skipped test; a build that generated them fails if they are missing at run time. An EP
-whose factory returns no provider in the current environment is skipped.
+`CUDANHWCExecutionProvider` and `CoreMLExecutionProvider_MLProgram` for those `OpTester` variants.
+
+A build without generated cases reports a single skipped test. A build that generated cases fails at run time if a case
+listed in the generated [`cases.json`](docs/TEST_CONTRACTS.md#cases-manifest) is missing. An EP whose factory
+returns no provider in the current environment has its tests skipped.
 
 Exclusions for built-in EPs live in [built-in EP profiles](docs/TEST_CONTRACTS.md#built-in-ep-profiles) in
 [`profiles/`](profiles/README.md). Plugin EPs are tested with the standalone runner and
@@ -229,7 +231,7 @@ built only in full desktop builds: not in training, minimal, reduced-operator, e
 Android builds. These commands use the build from [building with ORT](#building-with-ort):
 
 ```shell
-python tools/ci_build/build.py --config Release --build_dir build --build --parallel --targets ep_op_conformance_unit_tests ep_op_conformance_runner_unit_tests onnxruntime_provider_test
+python tools/ci_build/build.py --config Release --build_dir build --build --parallel --targets ep_op_conformance_unit_tests ep_op_conformance_test_runner_unit_tests onnxruntime_provider_test
 ctest --test-dir build/Release/ep_op_conformance -C Release --output-on-failure -R '^ep_op_conformance_(runner_)?unit_tests$'
 python onnxruntime/test/ep_op_conformance/tools/test_create_cases_from_json.py
 python onnxruntime/test/ep_op_conformance/tools/test_package_kit.py
